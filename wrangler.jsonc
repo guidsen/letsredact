@@ -1,0 +1,17 @@
+// Cloudflare Workers, static assets only: there is no server code. The security
+// headers come from dist/_headers, which the build writes (see security-headers.ts).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "letsredact",
+  "compatibility_date": "2025-10-01",
+  // Only the real domain serves the site; the workers.dev address is off.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "letsredact.com", "custom_domain": true },
+    { "pattern": "www.letsredact.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist"
+  }
+}
