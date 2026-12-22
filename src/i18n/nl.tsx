@@ -55,7 +55,7 @@ export const nl: Messages = {
     hint: "PDF, Word en tekstbestanden. Je kunt ook klikken om te bladeren, of tekst plakken.",
     noFile: "Geen bestand bij de hand?",
     trySample: "Probeer een voorbeeld",
-    sampleName: "Voorbeeldbrief",
+    samples: "Voorbeelden",
     pastedName: "Geplakte tekst",
     overlay: "Laat maar los. Het blijft op dit apparaat.",
   },

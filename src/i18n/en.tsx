@@ -57,7 +57,7 @@ export const en = {
     hint: "PDF, Word and text files. You can also click to browse, or paste text.",
     noFile: "No file at hand?",
     trySample: "Try a sample",
-    sampleName: "Sample letter",
+    samples: "Samples",
     pastedName: "Pasted text",
     overlay: "Drop it. It stays on this device.",
   },

@@ -11,10 +11,10 @@ import { useLanguage, usePageTitle, useT } from "./i18n";
 import { preloadParsers } from "./lib/extract";
 import { defaultDisabledGroups } from "./lib/labels";
 import { loadModel } from "./lib/model";
-import { SAMPLE_DOCUMENTS } from "./lib/sample";
+import { SAMPLE_IDS, SAMPLES, sampleFromAddress } from "./lib/sample";
 
 interface Props {
-  /** Open the sample letter straight away and show it being redacted (the /sample/ page). */
+  /** Open a sample document straight away and show it being redacted (the /sample/ page). */
   sample?: boolean;
 }
 
@@ -24,13 +24,14 @@ export default function App({ sample = false }: Props) {
   const { language, t } = useLanguage();
   usePageTitle((messages) => messages.meta.title);
 
-  // On the sample page, open the fictional letter once, in the visitor's language.
+  // On the sample page, open the chosen fictional document once, in the visitor's language.
   const sampleOpened = useRef(false);
   useEffect(() => {
     if (!sample || sampleOpened.current) return;
     sampleOpened.current = true;
-    addText(SAMPLE_DOCUMENTS[language], t.dropzone.sampleName, true);
-  }, [sample, addText, language, t]);
+    const chosen = SAMPLES[sampleFromAddress(window.location.search)][language];
+    addText(chosen.text, chosen.name, true);
+  }, [sample, addText, language]);
 
   // Fetch the model while the visitor reads the page, so the first drop is fast.
   useEffect(() => {
@@ -53,6 +54,7 @@ export default function App({ sample = false }: Props) {
         <section className="mx-auto w-full max-w-6xl px-5">
           {active ? (
             <div className="flex flex-col gap-4 pb-6 pt-2 sm:pt-4">
+              {sample && <SamplePicker />}
               <div className="flex flex-wrap items-center gap-2">
                 {documents.map((document) => (
                   <Tab
@@ -115,6 +117,31 @@ export default function App({ sample = false }: Props) {
 
       <Footer />
     </div>
+  );
+}
+
+/** Links to the other sample documents. Each is its own address, so it can be shared. */
+function SamplePicker() {
+  const { language, t } = useLanguage();
+  const current = sampleFromAddress(window.location.search);
+  return (
+    <nav aria-label={t.dropzone.samples} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+      <span className="font-mono text-[11px] uppercase tracking-[0.18em]">{t.dropzone.samples}</span>
+      {SAMPLE_IDS.map((id) => (
+        <a
+          key={id}
+          href={id === "letter" ? "/sample/" : `/sample/?doc=${id}`}
+          aria-current={id === current ? "page" : undefined}
+          className={
+            id === current
+              ? "font-medium text-ink underline decoration-mark decoration-2 underline-offset-4"
+              : "underline-offset-4 hover:text-ink hover:underline"
+          }
+        >
+          {SAMPLES[id][language].name}
+        </a>
+      ))}
+    </nav>
   );
 }
 

@@ -1,6 +1,6 @@
 # Let's Redact
 
-[![Let's Redact: the landing page with the drop zone and the detective mascot](docs/screenshot.png)](https://letsredact.com)
+[![A cover letter on letsredact.com with names, address, email, phone number and IBAN replaced by placeholders](docs/screenshot.png)](https://letsredact.com/sample/)
 
 **Share the document. Not the people in it.** Redact documents in your browser before you share them with an AI model.
 
