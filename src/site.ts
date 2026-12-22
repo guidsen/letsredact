@@ -10,8 +10,8 @@ export const site = {
   /** Shown as "Built by" in the footer. */
   author: {
     name: "Guido Schmitz",
-    linkedinUrl: "https://www.linkedin.com/in/TODO",
-    xUrl: "https://x.com/TODO",
+    linkedinUrl: "https://www.linkedin.com/in/guidschmitz/",
+    xUrl: "https://x.com/guidsen",
   },
 
   /**
