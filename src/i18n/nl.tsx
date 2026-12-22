@@ -218,7 +218,7 @@ export const nl: Messages = {
       </>
     ),
     builtBy: "Gemaakt door",
-    builtFrom: "Gemaakt in Holland",
+    builtFrom: "Gemaakt in Nederland",
     flagLabel: "Vlag van Nederland",
   },
 
