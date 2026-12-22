@@ -2,7 +2,7 @@
 
 [![A cover letter on letsredact.com with names, address, email, phone number and IBAN replaced by placeholders](docs/screenshot.png)](https://letsredact.com/sample/)
 
-**Share the document. Not the people in it.** Redact documents in your browser before you share them with an AI model.
+**Share any document with AI. Minus the personal data.** Redact documents in your browser before you share them with an AI model.
 
 **[Try it at letsredact.com](https://letsredact.com)** · [Watch a sample being redacted](https://letsredact.com/sample/) · Built by Guido Schmitz: [LinkedIn](https://www.linkedin.com/in/guidschmitz/) · [X](https://x.com/guidsen)
 

@@ -75,6 +75,9 @@ body {
 /* The marked phrase in the headline: a highlighter sweeps over it once, the way
    the tool marks what it found. The words stay readable. */
 .marked {
+  /* The phrase can wrap: draw the highlight on each line separately. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   border-radius: 0.1em;
   padding: 0 0.12em;
   margin: 0 -0.04em;

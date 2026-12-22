@@ -23,8 +23,8 @@ export const nl: Messages = {
 
   hero: {
     eyebrow: "Gratis. Open source. Op jouw apparaat.",
-    headlineStart: "Deel het document. Niet de ",
-    headlineMarked: "mensen erin",
+    headlineStart: "Deel elk document met AI. ",
+    headlineMarked: "Zonder de persoonsgegevens",
     headlineEnd: ".",
     lead: "Sleep een cv, contract of export hierheen. Een AI-model dat in je browser draait, vervangt namen, adressen, IBAN's en ID-nummers door plaatshouders. Klaar om in Claude te plakken.",
   },

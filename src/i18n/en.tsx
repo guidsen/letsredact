@@ -24,8 +24,8 @@ export const en = {
 
   hero: {
     eyebrow: "Free. Open source. On your device.",
-    headlineStart: "Share the document. Not the ",
-    headlineMarked: "people in it",
+    headlineStart: "Share any document with AI. ",
+    headlineMarked: "Minus the personal data",
     headlineEnd: ".",
     lead: "Drop a CV, contract or export. An AI model that runs inside your browser swaps names, addresses, IBANs and IDs for placeholders, ready to paste into Claude.",
   },
