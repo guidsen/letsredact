@@ -13,7 +13,9 @@ const CLAUDE_URL = "https://claude.ai/new";
 export function ShareBar({ name, output, redactedCount }: Props) {
   const t = useT();
   const [copied, setCopied] = useState(false);
-  const fileName = `${name.replace(/\.[^.]+$/, "")}.${t.share.fileSuffix}.txt`;
+  // PDF and Word files come out as Markdown, so the download says so.
+  const extension = /\.(pdf|docx|md|markdown)$/i.test(name) ? "md" : "txt";
+  const fileName = `${name.replace(/\.[^.]+$/, "")}.${t.share.fileSuffix}.${extension}`;
   const fileUrl = useObjectUrl(output);
 
   const copy = async () => {

@@ -193,7 +193,7 @@ export const en = {
       },
       {
         title: "Which files work?",
-        text: "PDFs with selectable text, Word documents (.docx) and plain text formats such as .txt, .md, .csv and .json. You get text back, not a PDF with black boxes. Scanned pages and images are not supported yet.",
+        text: "PDFs with selectable text, Word documents (.docx) and plain text formats such as .txt, .md, .csv and .json. PDF and Word files come back as Markdown text: headings, lists and tables are kept where they can be recognised, which helps an AI model understand the document. You do not get a PDF with black boxes. Scanned pages and images are not supported yet.",
       },
       {
         title: "Why is it free?",

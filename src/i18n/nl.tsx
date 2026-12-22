@@ -191,7 +191,7 @@ export const nl: Messages = {
       },
       {
         title: "Welke bestanden werken?",
-        text: "PDF's met selecteerbare tekst, Word-documenten (.docx) en platte tekstformaten zoals .txt, .md, .csv en .json. Je krijgt tekst terug, geen PDF met zwarte balken. Gescande pagina's en afbeeldingen worden nog niet ondersteund.",
+        text: "PDF's met selecteerbare tekst, Word-documenten (.docx) en platte tekstformaten zoals .txt, .md, .csv en .json. PDF- en Word-bestanden krijg je terug als Markdown-tekst: koppen, lijsten en tabellen blijven behouden waar ze te herkennen zijn, zodat een AI-model het document beter begrijpt. Je krijgt geen PDF met zwarte balken. Gescande pagina's en afbeeldingen worden nog niet ondersteund.",
       },
       {
         title: "Waarom is het gratis?",

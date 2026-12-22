@@ -1,7 +1,11 @@
-// Turns a dropped file into plain text, in the browser.
+// Turns a dropped file into text, in the browser. PDF and Word files become
+// Markdown, so headings, lists and tables survive: a language model reads the
+// document much better when it can see that structure.
 //
 // The PDF and Word parsers are large, so each is loaded only when a file of
 // that type arrives.
+
+import type { PdfItem, PdfPage } from "./pdf-layout";
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
@@ -55,34 +59,40 @@ export function preloadParsers(): void {
   void import("pdfjs-dist");
   void import("pdfjs-dist/build/pdf.worker.min.mjs?url").then(({ default: url }) => fetch(url));
   void import("mammoth");
+  void import("./pdf-layout");
+  void import("./html-markdown");
 }
 
 async function extractPdf(file: File): Promise<string> {
-  const [pdfjs, { default: workerUrl }] = await Promise.all([
+  const [pdfjs, { default: workerUrl }, { pagesToMarkdown }] = await Promise.all([
     import("pdfjs-dist"),
     import("pdfjs-dist/build/pdf.worker.min.mjs?url"),
+    import("./pdf-layout"),
   ]);
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
   const loading = pdfjs.getDocument({ data: await file.arrayBuffer() });
   const pdf = await loading.promise;
-  const pages: string[] = [];
+  const pages: PdfPage[] = [];
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);
     const content = await page.getTextContent();
-    let pageText = "";
+    const items: PdfItem[] = [];
     for (const item of content.items) {
       if (!("str" in item)) continue;
-      pageText += item.str + (item.hasEOL ? "\n" : "");
+      // The transform holds the scale and the position of the text on the page.
+      const [scaleX, skewY, , scaleY, x, y] = item.transform as number[];
+      const size = item.height || Math.hypot(scaleX, skewY) || Math.abs(scaleY);
+      items.push({ text: item.str, x, y, width: item.width, size });
     }
-    pages.push(pageText.trim());
+    pages.push({ height: page.getViewport({ scale: 1 }).height, items });
   }
   await loading.destroy();
-  return pages.join("\n\n");
+  return pagesToMarkdown(pages);
 }
 
 async function extractDocx(file: File): Promise<string> {
-  const mammoth = await import("mammoth");
-  const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
-  return result.value.trim();
+  const [mammoth, { htmlToMarkdown }] = await Promise.all([import("mammoth"), import("./html-markdown")]);
+  const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+  return htmlToMarkdown(result.value);
 }

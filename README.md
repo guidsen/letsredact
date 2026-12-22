@@ -40,7 +40,9 @@ file ──► extract.ts ──► text ──► model.ts ──► detections
 
 | File | Job |
 | --- | --- |
-| `src/lib/extract.ts` | Turns a PDF, .docx or text file into plain text |
+| `src/lib/extract.ts` | Turns a PDF, .docx or text file into text. PDF and Word become Markdown |
+| `src/lib/pdf-layout.ts` | Rebuilds headings, paragraphs, tables and columns of a PDF from text positions |
+| `src/lib/html-markdown.ts` | Turns the HTML from the Word parser into Markdown |
 | `src/lib/model.ts` | Loads the model and returns detections. The only file that touches the SDK |
 | `src/lib/redaction.ts` | Pure functions: placeholders, redacted text, restore. Covered by tests |
 | `src/lib/labels.ts` | Groups the model's 22 labels into the categories the interface shows |
@@ -102,7 +104,7 @@ Before going live:
 ## Limits
 
 - Detection is not perfect. By Desert Ant's own figures roughly one personal data item in ten gets through. The interface asks the user to review, and lets them redact any selected text by hand.
-- The output is text. Layout is not kept, and you do not get a PDF with black boxes.
+- The output is text. PDF and Word files become Markdown, with headings, lists and tables. For a PDF that structure is worked out from the position of the text, so it is right for tidy documents and approximate for unusual layouts. You do not get a PDF or Word file back.
 - Scanned PDFs and images are not supported.
 - Redacted text is pseudonymised, not anonymous. It can still be personal data under the GDPR.
 
