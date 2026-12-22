@@ -39,7 +39,7 @@ export function DocumentView({ text, segments, onToggle, onRedact, animate = fal
   return (
     <div
       ref={container}
-      className="max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-card p-4 font-mono sm:p-6 text-[13px] leading-7"
+      className="relative max-h-[70vh] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-line bg-card p-4 font-mono sm:p-6 text-[13px] leading-7"
     >
       {segments.map((segment) =>
         segment.kind === "text" ? (
@@ -66,7 +66,7 @@ export function DocumentView({ text, segments, onToggle, onRedact, animate = fal
       {selection && (
         <button
           style={{ top: selection.top, left: selection.left }}
-          className="rise fixed z-40 -translate-x-1/2 rounded-full bg-ink px-3.5 py-1.5 font-sans text-xs font-medium text-paper shadow-lg"
+          className="rise absolute z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3.5 py-1.5 font-sans text-xs font-medium text-paper shadow-lg"
           // mousedown, not click: a click would clear the selection first.
           onMouseDown={(event) => {
             event.preventDefault();
@@ -183,8 +183,7 @@ function useTextSelection(container: React.RefObject<HTMLDivElement | null>, tex
       // Redact the selected spot, plus every other place the same text appears.
       const here = { start: trimmedStart, end: trimmedStart + needle.length };
       const elsewhere = findAll(text, needle).filter((match) => match.start !== here.start);
-      const box = range.getBoundingClientRect();
-      setSelection({ top: box.top - 40, left: box.left + box.width / 2, matches: [here, ...elsewhere] });
+      setSelection({ ...buttonPosition(range, root), matches: [here, ...elsewhere] });
     };
 
     document.addEventListener("selectionchange", read);
@@ -192,6 +191,28 @@ function useTextSelection(container: React.RefObject<HTMLDivElement | null>, tex
   }, [container, text]);
 
   return selection;
+}
+
+/**
+ * Where the "Redact selection" button goes: centred just above the first line
+ * of the selection, or below the last line when there is no room above. The
+ * position is measured inside `root`, so the button scrolls with the text.
+ */
+function buttonPosition(range: globalThis.Range, root: HTMLElement): { top: number; left: number } {
+  const HEIGHT = 30;
+  const GAP = 8;
+  const lines = [...range.getClientRects()].filter((rect) => rect.width > 1);
+  const first = lines[0] ?? range.getBoundingClientRect();
+  const last = lines.at(-1) ?? first;
+  const host = root.getBoundingClientRect();
+  const toTop = (y: number) => y - host.top + root.scrollTop;
+
+  const above = toTop(first.top) - HEIGHT - GAP;
+  const top = above >= root.scrollTop ? above : toTop(last.bottom) + GAP;
+  const centre = first.left + first.width / 2 - host.left + root.scrollLeft;
+  // Keep the whole button inside the box, even for a selection at its edge.
+  const left = Math.min(Math.max(centre, 90), root.clientWidth - 90);
+  return { top, left };
 }
 
 /** The position in the source text of a DOM position, or null if it is inside a redaction. */
