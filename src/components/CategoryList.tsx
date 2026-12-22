@@ -6,10 +6,12 @@ interface Props {
   segments: readonly Segment[];
   disabledGroups: ReadonlySet<string>;
   onToggleGroup: (groupId: string) => void;
+  /** Called with a category while the pointer or keyboard focus is on it, and with null when it leaves. */
+  onHighlightGroup: (groupId: string | null) => void;
 }
 
 /** What the model found, per category, with a switch to redact that category or not. */
-export function CategoryList({ segments, disabledGroups, onToggleGroup }: Props) {
+export function CategoryList({ segments, disabledGroups, onToggleGroup, onHighlightGroup }: Props) {
   const t = useT();
   const counts = new Map<string, number>();
   for (const segment of segments) {
@@ -28,7 +30,13 @@ export function CategoryList({ segments, disabledGroups, onToggleGroup }: Props)
           const on = !disabledGroups.has(group.id);
           const { name, description } = t.groups[group.id];
           return (
-            <li key={group.id}>
+            <li
+              key={group.id}
+              onMouseEnter={() => onHighlightGroup(group.id)}
+              onMouseLeave={() => onHighlightGroup(null)}
+              onFocus={() => onHighlightGroup(group.id)}
+              onBlur={() => onHighlightGroup(null)}
+            >
               <label className="flex cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-paper">
                 <span
                   aria-hidden

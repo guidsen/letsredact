@@ -10,6 +10,8 @@ interface Props {
   onRedact?: (ranges: Range[]) => void;
   /** Start with every value readable, then redact them one after another. */
   animate?: boolean;
+  /** A category to pick out: its values are drawn in the category colour, the rest fade. */
+  highlightedGroup?: string | null;
   /** Plain text only: nothing to click or select for redaction. */
   readOnly?: boolean;
 }
@@ -22,7 +24,7 @@ const REVEAL_STEP_MS = 160;
  * The document, with every detection drawn as a black bar. Click a bar to leave
  * that value readable. Select any other text to redact it by hand.
  */
-export function DocumentView({ text, segments, onToggle, onRedact, animate = false, readOnly = false }: Props) {
+export function DocumentView({ text, segments, onToggle, onRedact, animate = false, highlightedGroup = null, readOnly = false }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const selected = useTextSelection(container, text);
   const selection = readOnly ? null : selected;
@@ -46,7 +48,13 @@ export function DocumentView({ text, segments, onToggle, onRedact, animate = fal
             {segment.text}
           </span>
         ) : order.get(segment.detection.id)! < redactedCount ? (
-          <DetectionChip key={segment.detection.id} segment={segment} onToggle={onToggle} animated={animate} />
+          <DetectionChip
+            key={segment.detection.id}
+            segment={segment}
+            onToggle={onToggle}
+            animated={animate}
+            highlightedGroup={highlightedGroup}
+          />
         ) : (
           // Not redacted yet: the real value, in the space the bar will take.
           <span key={segment.detection.id} className="px-1 py-0.5">
@@ -77,25 +85,30 @@ function DetectionChip({
   segment,
   onToggle,
   animated,
+  highlightedGroup,
 }: {
   segment: Extract<Segment, { kind: "detection" }>;
   onToggle?: (detectionId: string) => void;
   animated: boolean;
+  highlightedGroup: string | null;
 }) {
   const { detection, original, placeholder } = segment;
   const t = useT().document;
-  const color = `var(--color-group-${groupOf(detection.label).id})`;
+  const group = groupOf(detection.label).id;
+  const color = `var(--color-group-${group})`;
+  const highlighted = highlightedGroup === group;
+  const faded = highlightedGroup !== null && !highlighted;
   const confidence = detection.source === "manual" ? t.addedByYou : t.sure(Math.round(detection.confidence * 100));
 
   return (
     <button
       onClick={() => onToggle?.(detection.id)}
       title={placeholder ? t.keepTitle(original, confidence) : t.redactTitle(confidence)}
-      style={{ borderColor: color }}
+      style={highlighted && placeholder ? { borderColor: color, backgroundColor: color, color: "var(--color-ink)" } : { borderColor: color }}
       className={
         placeholder
-          ? `rounded-[3px] border-b-2 bg-ink px-1 py-0.5 text-paper transition hover:bg-ink/80 ${animated ? "redact-in" : ""}`
-          : "rounded-[3px] border-b-2 border-dashed bg-transparent text-ink transition hover:bg-mark/50"
+          ? `rounded-[3px] border-b-2 bg-ink px-1 py-0.5 text-paper transition hover:bg-ink/80 ${animated ? "redact-in" : ""} ${faded ? "opacity-35" : ""}`
+          : `rounded-[3px] border-b-2 border-dashed bg-transparent text-ink transition hover:bg-mark/50 ${faded ? "opacity-35" : ""}`
       }
     >
       {placeholder ?? original}

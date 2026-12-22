@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { RedactionDocument } from "../hooks/useDocuments";
 import { useT } from "../i18n";
 import { groupOf } from "../lib/labels";
@@ -24,6 +24,8 @@ interface Props {
 export function Workspace({ document, reveal = false, disabledGroups, onToggleGroup, onToggleDetection, onRedact }: Props) {
   const modelStatus = useModelStatus();
   const t = useT();
+  // The category under the pointer in the list; its values light up in the document.
+  const [highlightedGroup, setHighlightedGroup] = useState<string | null>(null);
   const segments = useMemo(
     () =>
       buildSegments(
@@ -78,13 +80,13 @@ export function Workspace({ document, reveal = false, disabledGroups, onToggleGr
     <div className="rise grid gap-5 lg:grid-cols-[1fr_17rem]">
       <div className="flex min-w-0 flex-col gap-3">
         <ShareBar name={document.name} output={output} redactedCount={table.size} />
-        <DocumentView text={document.text} segments={segments} animate={reveal} onToggle={onToggleDetection} onRedact={onRedact} />
+        <DocumentView text={document.text} segments={segments} animate={reveal} highlightedGroup={highlightedGroup} onToggle={onToggleDetection} onRedact={onRedact} />
         <p className="rounded-lg bg-mark/40 px-4 py-2.5 text-sm">
           <strong className="font-medium">{t.workspace.reviewStrong}</strong> {t.workspace.reviewRest}
         </p>
         <RestorePanel table={table} />
       </div>
-      <CategoryList segments={segments} disabledGroups={disabledGroups} onToggleGroup={onToggleGroup} />
+      <CategoryList segments={segments} disabledGroups={disabledGroups} onToggleGroup={onToggleGroup} onHighlightGroup={setHighlightedGroup} />
     </div>
   );
 }
