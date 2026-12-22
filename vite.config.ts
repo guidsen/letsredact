@@ -26,7 +26,7 @@ export default defineConfig({
   preview: { headers: securityHeaders },
   build: {
     rollupOptions: {
-      input: ["index.html", "privacy/index.html", "terms/index.html"],
+      input: ["index.html", "privacy/index.html", "terms/index.html", "sample/index.html"],
     },
   },
   test: { include: ["src/**/*.test.ts"] },

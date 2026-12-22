@@ -89,6 +89,23 @@ body {
   }
 }
 
+/* A value being redacted: a highlighter sweeps over it, then it turns black. */
+@keyframes redact-in {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    background-color: var(--color-mark);
+    color: var(--color-ink);
+  }
+  45% {
+    clip-path: inset(0);
+    background-color: var(--color-mark);
+    color: var(--color-ink);
+  }
+}
+.redact-in {
+  animation: redact-in 520ms ease-out both;
+}
+
 @keyframes rise {
   from {
     opacity: 0;

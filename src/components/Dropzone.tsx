@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ModelProgress } from "./ModelProgress";
 import { useLanguage } from "../i18n";
 import { ACCEPTED_EXTENSIONS } from "../lib/extract";
-import { SAMPLE_DOCUMENTS } from "../lib/sample";
 
 interface Props {
   onFiles: (files: File[]) => void;
@@ -18,7 +17,7 @@ interface Props {
  */
 export function Dropzone({ onFiles, onText, compact = false }: Props) {
   const input = useRef<HTMLInputElement>(null);
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const dragging = useWindowDrop(onFiles);
   const pastedName = t.dropzone.pastedName;
   usePaste(onFiles, useCallback((text: string) => onText(text, pastedName), [onText, pastedName]));
@@ -69,12 +68,12 @@ export function Dropzone({ onFiles, onText, compact = false }: Props) {
           </div>
           <div className="flex items-center justify-center gap-2 border-t border-line py-3 text-sm text-muted">
             {t.dropzone.noFile}
-            <button
-              onClick={() => onText(SAMPLE_DOCUMENTS[language], t.dropzone.sampleName)}
+            <a
+              href="/sample/"
               className="font-medium text-ink underline decoration-mark decoration-2 underline-offset-4 hover:decoration-ink"
             >
               {t.dropzone.trySample}
-            </button>
+            </a>
           </div>
         </div>
       )}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n";
 import { groupOf } from "../lib/labels";
 import { findAll, type Range, type Segment } from "../lib/redaction";
@@ -6,18 +6,33 @@ import { findAll, type Range, type Segment } from "../lib/redaction";
 interface Props {
   text: string;
   segments: readonly Segment[];
-  onToggle: (detectionId: string) => void;
-  onRedact: (ranges: Range[]) => void;
+  onToggle?: (detectionId: string) => void;
+  onRedact?: (ranges: Range[]) => void;
+  /** Start with every value readable, then redact them one after another. */
+  animate?: boolean;
+  /** Plain text only: nothing to click or select for redaction. */
+  readOnly?: boolean;
 }
+
+/** How long the real values stay readable, and the gap between two redactions. */
+const REVEAL_START_MS = 900;
+const REVEAL_STEP_MS = 160;
 
 /**
  * The document, with every detection drawn as a black bar. Click a bar to leave
  * that value readable. Select any other text to redact it by hand.
  */
-export function DocumentView({ text, segments, onToggle, onRedact }: Props) {
+export function DocumentView({ text, segments, onToggle, onRedact, animate = false, readOnly = false }: Props) {
   const container = useRef<HTMLDivElement>(null);
-  const selection = useTextSelection(container, text);
+  const selected = useTextSelection(container, text);
+  const selection = readOnly ? null : selected;
   const t = useT().document;
+  // The position of each detection in reading order, which is the order they are redacted in.
+  const order = useMemo(() => {
+    const ids = segments.flatMap((segment) => (segment.kind === "detection" ? [segment.detection.id] : []));
+    return new Map(ids.map((id, index) => [id, index]));
+  }, [segments]);
+  const redactedCount = useReveal(animate, order.size);
 
   return (
     <div
@@ -30,8 +45,13 @@ export function DocumentView({ text, segments, onToggle, onRedact }: Props) {
           <span key={segment.start} data-start={segment.start}>
             {segment.text}
           </span>
+        ) : order.get(segment.detection.id)! < redactedCount ? (
+          <DetectionChip key={segment.detection.id} segment={segment} onToggle={onToggle} animated={animate} />
         ) : (
-          <DetectionChip key={segment.detection.id} segment={segment} onToggle={onToggle} />
+          // Not redacted yet: the real value, in the space the bar will take.
+          <span key={segment.detection.id} className="px-1 py-0.5">
+            {segment.original}
+          </span>
         ),
       )}
 
@@ -42,7 +62,7 @@ export function DocumentView({ text, segments, onToggle, onRedact }: Props) {
           // mousedown, not click: a click would clear the selection first.
           onMouseDown={(event) => {
             event.preventDefault();
-            onRedact(selection.matches);
+            onRedact?.(selection.matches);
             window.getSelection()?.removeAllRanges();
           }}
         >
@@ -56,9 +76,11 @@ export function DocumentView({ text, segments, onToggle, onRedact }: Props) {
 function DetectionChip({
   segment,
   onToggle,
+  animated,
 }: {
   segment: Extract<Segment, { kind: "detection" }>;
-  onToggle: (detectionId: string) => void;
+  onToggle?: (detectionId: string) => void;
+  animated: boolean;
 }) {
   const { detection, original, placeholder } = segment;
   const t = useT().document;
@@ -67,18 +89,54 @@ function DetectionChip({
 
   return (
     <button
-      onClick={() => onToggle(detection.id)}
+      onClick={() => onToggle?.(detection.id)}
       title={placeholder ? t.keepTitle(original, confidence) : t.redactTitle(confidence)}
       style={{ borderColor: color }}
       className={
         placeholder
-          ? "rounded-[3px] border-b-2 bg-ink px-1 py-0.5 text-paper transition hover:bg-ink/80"
+          ? `rounded-[3px] border-b-2 bg-ink px-1 py-0.5 text-paper transition hover:bg-ink/80 ${animated ? "redact-in" : ""}`
           : "rounded-[3px] border-b-2 border-dashed bg-transparent text-ink transition hover:bg-mark/50"
       }
     >
       {placeholder ?? original}
     </button>
   );
+}
+
+/**
+ * How many detections are drawn as redacted. Without `animate` that is all of
+ * them. With it, the count starts at zero and climbs, so each bar appears in turn.
+ */
+function useReveal(animate: boolean, total: number): number {
+  const [count, setCount] = useState(() =>
+    animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Infinity,
+  );
+  const hasDetections = total > 0;
+  const latestTotal = useRef(total);
+  useEffect(() => {
+    latestTotal.current = total;
+  }, [total]);
+
+  useEffect(() => {
+    if (!animate || !hasDetections) return;
+
+    let interval: number | undefined;
+    let done = 0;
+    const start = window.setTimeout(() => {
+      interval = window.setInterval(() => {
+        done++;
+        // Past the last one, stop counting: anything redacted later shows at once.
+        setCount(done < latestTotal.current ? done : Infinity);
+        if (done >= latestTotal.current) window.clearInterval(interval);
+      }, REVEAL_STEP_MS);
+    }, REVEAL_START_MS);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(interval);
+    };
+  }, [animate, hasDetections]);
+
+  return count;
 }
 
 interface TextSelection {

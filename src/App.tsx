@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Detective } from "./components/Detective";
 import { Dropzone } from "./components/Dropzone";
 import { Explainer } from "./components/Explainer";
@@ -7,16 +7,30 @@ import { Header } from "./components/Header";
 import { TrustChips, TrustStrip } from "./components/TrustPoints";
 import { Workspace } from "./components/Workspace";
 import { useDocuments } from "./hooks/useDocuments";
-import { usePageTitle, useT } from "./i18n";
+import { useLanguage, usePageTitle, useT } from "./i18n";
 import { preloadParsers } from "./lib/extract";
 import { defaultDisabledGroups } from "./lib/labels";
 import { loadModel } from "./lib/model";
+import { SAMPLE_DOCUMENTS } from "./lib/sample";
 
-export default function App() {
+interface Props {
+  /** Open the sample letter straight away and show it being redacted (the /sample/ page). */
+  sample?: boolean;
+}
+
+export default function App({ sample = false }: Props) {
   const { documents, active, setActiveId, addFiles, addText, remove, toggleKept, redactRanges } = useDocuments();
   const [disabledGroups, setDisabledGroups] = useState(defaultDisabledGroups);
-  const t = useT();
+  const { language, t } = useLanguage();
   usePageTitle((messages) => messages.meta.title);
+
+  // On the sample page, open the fictional letter once, in the visitor's language.
+  const sampleOpened = useRef(false);
+  useEffect(() => {
+    if (!sample || sampleOpened.current) return;
+    sampleOpened.current = true;
+    addText(SAMPLE_DOCUMENTS[language], t.dropzone.sampleName, true);
+  }, [sample, addText, language, t]);
 
   // Fetch the model while the visitor reads the page, so the first drop is fast.
   useEffect(() => {
@@ -53,6 +67,7 @@ export default function App() {
               </div>
               <Workspace
                 document={active}
+                reveal={active.isSample}
                 disabledGroups={disabledGroups}
                 onToggleGroup={toggleGroup}
                 onToggleDetection={(detectionId) => toggleKept(active.id, detectionId)}

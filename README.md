@@ -4,7 +4,7 @@
 
 **Share the document. Not the people in it.** Redact documents in your browser before you share them with an AI model.
 
-**[Try it at letsredact.com](https://letsredact.com)** · Built by Guido Schmitz: [LinkedIn](https://www.linkedin.com/in/guidschmitz/) · [X](https://x.com/guidsen)
+**[Try it at letsredact.com](https://letsredact.com)** · [Watch a sample being redacted](https://letsredact.com/sample/) · Built by Guido Schmitz: [LinkedIn](https://www.linkedin.com/in/guidschmitz/) · [X](https://x.com/guidsen)
 
 Drop a PDF, Word or text file. A small AI model running inside the page finds names, addresses, emails, phone numbers, IBANs and national IDs in 27 languages and replaces them with placeholders such as `[GIVEN_NAME_1]`. Copy the result into Claude, then paste the answer back to restore the real values.
 

@@ -16,6 +16,8 @@ export interface RedactionDocument {
   detections: Detection[];
   /** Detections the user chose to leave readable. */
   keptIds: ReadonlySet<string>;
+  /** The built-in sample letter, which is shown being redacted. */
+  isSample: boolean;
 }
 
 export function useDocuments() {
@@ -27,13 +29,8 @@ export function useDocuments() {
   }, []);
 
   /** Reads the text (if it is a file) and runs the model over it. */
-  const add = useCallback(
-    async (name: string, source: File | string) => {
-      const id = crypto.randomUUID();
-      const blank: RedactionDocument = { id, name, status: "reading", text: "", detections: [], keptIds: new Set() };
-      setDocuments((all) => [...all, blank]);
-      setActiveId(id);
-
+  const process = useCallback(
+    async (id: string, name: string, source: File | string) => {
       try {
         const text = typeof source === "string" ? source : await extractText(source);
         update(id, (document) => ({ ...document, text, status: "detecting" }));
@@ -48,11 +45,24 @@ export function useDocuments() {
     [update],
   );
 
+  /** Opens a document in a new tab and starts work on it. */
+  const add = useCallback(
+    (name: string, source: File | string, isSample = false) => {
+      const id = crypto.randomUUID();
+      const blank: RedactionDocument = { id, name, status: "reading", text: "", detections: [], keptIds: new Set(), isSample };
+      setDocuments((all) => [...all, blank]);
+      setActiveId(id);
+      void process(id, name, source);
+    },
+    [process],
+  );
+
   const addFiles = useCallback((files: Iterable<File>) => {
-    for (const file of files) void add(file.name, file);
+    for (const file of files) add(file.name, file);
   }, [add]);
 
-  const addText = useCallback((text: string, name: string) => void add(name, text), [add]);
+  /** Opens pasted text, or the sample letter. */
+  const addText = useCallback((text: string, name: string, isSample = false) => add(name, text, isSample), [add]);
 
   const remove = useCallback((id: string) => {
     setDocuments((all) => {
